@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thirst</title>
+<meta name="claude:search" content="Thirst is a playable prototype of a 3D real-time strategy game set on Mars a million years ago. The player builds cities on mesas, mines ore, balances energy and water, and fights a computer opponent with infantry, plasma artillery, riders on giant insects and gas-bombing airships. A proving ground replays the design outline's combat match-ups with editable unit numbers. Low-poly red desert, cobalt sky.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@600;700&family=Saira:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--rock:#2b100b;--rock2:#42190f;--line:#7a3520;--bone:#f6e9dc;--dim:#d4b5a0;--water:#59c8ff;--poison:#a9ec46;--blood:#ff5b40;--ore:#cfa8ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#160806;color:var(--bone);font:500 15px/1.4 Saira,"Segoe UI",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--water);outline-offset:2px}
+[hidden]{display:none!important}
+#cv,#ov{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#ov{pointer-events:none}
+h1,h2,h3{font-family:"Saira Extra Condensed",Saira,sans-serif;line-height:1;margin:0;font-weight:700}
+.panel{background:rgba(43,16,11,.93);border:1px solid var(--line);border-radius:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas><canvas id="ov"></canvas>
+
+<style>
+#title{position:fixed;inset:0;overflow:auto;display:grid;align-content:center;padding:28px clamp(22px,6vw,90px)}
+#title h1{font-size:clamp(92px,17vw,210px);line-height:.8;margin:0 0 .18em;color:var(--bone)}
+#dots{list-style:none;margin:0 0 30px;padding:0;font-size:clamp(17px,2vw,22px);display:grid;gap:9px}#dots li{display:flex;align-items:center;gap:14px}#dots i{width:20px;height:20px;border-radius:50%;flex:none}
+#menu{display:grid;gap:10px;justify-items:start;max-width:470px}
+.big{background:var(--bone);color:#2b100b;font-weight:700;padding:11px 18px;border-radius:3px;min-height:46px}.big:hover{background:#fff}.big.two{background:rgba(66,25,15,.92);color:var(--bone);border:1px solid var(--line)}.big.two:hover{background:#5a2415}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#title small{color:var(--dim);font-size:14px;max-width:46ch}
+#keys{max-width:640px;padding:18px 20px;margin-top:6px}#keys dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px;margin:0}#keys dt{font-weight:700}#keys dd{margin:0;color:var(--dim)}
+</style>
+<main id="title">
+  <h1>Thirst</h1>
+  <ul id="dots"><li><i style="background:#2aa7f0"></i>Water, the colour of life</li><li><i style="background:#8fd62e"></i>Poison, the colour of death</li><li><i style="background:#d92f1c"></i>Blood, the colour of war</li></ul>
+  <div id="menu">
+    <button class="big" id="cont" hidden>Continue the war</button>
+    <div class="row"><button class="big" data-war="1">New war: gentle</button><button class="big" data-war="2">Even</button><button class="big" data-war="3">Harsh</button></div>
+    <div class="row"><button class="big two" id="toLab">Proving ground</button><button class="big two" id="toKeys" aria-expanded="false">Controls</button></div>
+    <small>A prototype of Dave Morris's outline from around 2000. Mars, a million years ago.</small>
+  </div>
+  <section id="keys" class="panel" hidden><dl>
+    <dt>Left-click, drag</dt><dd>Select. Double-click takes every unit of that kind in view.</dd>
+    <dt>Right-click</dt><dd>Advance, fighting on the way. On an enemy: attack. On ore: mine it (Infantry). With a Command Post selected: set where recruits gather.</dd>
+    <dt>M, then click</dt><dd>March without stopping to fight.</dd>
+    <dt>H, X, F, R</dt><dd>Hold ground, stop, open or close order, rout.</dd>
+    <dt>C</dt><dd>Send an Airship up into the jet stream, or bring it down.</dd>
+    <dt>W A S D, arrows</dt><dd>Move the view. Q and E turn it, the wheel zooms, the middle button drags.</dd>
+    <dt>Ctrl+1 to 9</dt><dd>Make a group. The number alone recalls it.</dd>
+    <dt>Space, P, Esc</dt><dd>Jump to the last report, pause, cancel.</dd>
+  </dl></section>
+</main>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}#hud .panel,#hud button,#hud input{pointer-events:auto}
+#top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.res{display:flex;gap:16px;padding:6px 14px;align-items:center;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;min-height:44px}.res span{display:flex;gap:7px;align-items:center}.res svg{width:20px;height:20px}.res em{font-style:normal;font-weight:500;color:var(--dim);font-size:14px}
+#cities{display:flex;gap:10px}.city{display:grid;gap:3px;white-space:nowrap;font-size:14px;font-weight:600}.city b{display:block;width:92px;height:6px;background:#160806;border-radius:3px;overflow:hidden}.city b i{display:block;height:100%;background:#ffe9a8}.city.low b i{background:var(--blood)}
+#sys{margin-left:auto;display:flex;gap:4px;padding:3px}#sys button{min-width:40px;height:38px;border-radius:3px;font-weight:700;padding:0 9px}#sys button:hover,#sys button.on{background:var(--rock2)}
+#news{position:absolute;top:70px;left:8px;width:min(330px,60vw);display:grid;gap:4px;justify-items:start}#news button{background:rgba(43,16,11,.86);border-radius:3px;padding:5px 11px;text-align:left;font-size:14.5px;animation:in .2s}#news .bad{box-shadow:inset 0 0 0 1px var(--blood)}@keyframes in{from{opacity:0;transform:translateX(-10px)}}
+#goals{position:absolute;top:62px;right:8px;width:248px;padding:9px 13px 11px;font-size:14px}#goals h3{font-size:21px;display:flex;justify-content:space-between;align-items:center}#goals ol{margin:7px 0 0;padding-left:19px;display:grid;gap:5px}#goals li.ok{color:var(--dim);text-decoration:line-through}#goals h3 button{width:32px;height:30px;font:700 17px Saira,sans-serif}
+#bot{position:absolute;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:end}
+#mapw{padding:5px;line-height:0}#mini{width:clamp(130px,21vw,196px);height:clamp(130px,21vw,196px);cursor:crosshair;touch-action:none}
+#selp{padding:9px 13px;min-height:88px;max-width:520px;align-self:end}#selp h2{font-size:25px;margin-bottom:3px}#selp p{margin:0;color:var(--dim);font-size:14px}.chips{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}.chips button{background:var(--rock2);border-radius:3px;padding:4px 9px;font-weight:600;min-height:32px;font-size:14px}.chips button:hover{background:#6a2b18}.chips button.on{background:var(--bone);color:#2b100b}.chips kbd{font:600 13px Saira,sans-serif;color:var(--dim);margin-left:4px}
+#shop{padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,62px));gap:4px}#shop button{height:64px;border-radius:3px;background:var(--rock2);display:grid;justify-items:center;align-content:center;gap:1px;position:relative;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}#shop button:hover{background:#6a2b18}#shop button.on{background:var(--bone);color:#2b100b}#shop button.no{opacity:.45}#shop svg{width:34px;height:32px}#shop i{position:absolute;top:2px;right:6px;font-style:normal;color:var(--water);font-size:14px}
+#tip{position:fixed;padding:9px 13px;width:264px;font-size:14px;z-index:5;pointer-events:none!important}#tip b{display:block;font:700 20px "Saira Extra Condensed",Saira,sans-serif}#tip span{color:var(--dim)}
+#banner{position:absolute;top:31%;left:50%;transform:translate(-50%,-50%);text-align:center;padding:18px 28px;display:grid;gap:10px;justify-items:center}#banner h2{font-size:46px}#banner p{margin:0;max-width:40ch;color:var(--dim)}
+@media(max-width:760px){#shop{grid-template-columns:repeat(5,minmax(0,50px))}#shop button{height:56px}#shop svg{width:28px;height:26px}#goals{width:214px}#selp h2{font-size:21px}.res{gap:10px;padding:5px 10px}}
+@media(max-width:620px){#bot{grid-template-columns:auto minmax(0,1fr)}#shop{grid-column:1/-1;grid-template-columns:repeat(10,minmax(0,1fr));padding:4px}#shop button{height:50px;font-size:13px}#shop svg{width:22px;height:20px}#mini{width:104px;height:104px}#goals{display:none}}
+</style>
+<div id="hud" hidden>
+  <div id="top">
+    <div class="panel res"><span id="rOre" title="Ore"><svg viewBox="0 0 20 20"><path d="M10 1l6 7-6 11L4 8z" fill="#cfa8ff"/></svg><b>0</b></span><span id="rPop" title="Water sets how many your cities can support"><svg viewBox="0 0 20 20"><path d="M10 1c4 6 6 8.500 6 12a6 6 0 0 1-12 0c0-3.500 2-6 6-12z" fill="#59c8ff"/></svg><b>0</b></span><span id="rRes" hidden title="Men who fled home and can be re-equipped at half price"></span><div id="cities"></div></div>
+    <div class="panel" id="sys"><button id="bPause" title="Pause (P)">Pause</button><button id="bSpeed" title="Game speed">1×</button><button id="bSnd" title="Sound">Sound</button><button id="bMenu" title="Back to the title">Menu</button></div>
+  </div>
+  <div id="news" aria-live="polite"></div>
+  <section id="goals" class="panel"><h3>First moves<button id="gx" title="Hide">×</button></h3><ol></ol></section>
+  <div id="bot"><div class="panel" id="mapw"><canvas id="mini" width="392" height="392"></canvas></div><section class="panel" id="selp"></section><div class="panel" id="shop"></div></div>
+  <div id="banner" class="panel" hidden></div>
+</div>
+
+<style>
+#lab{position:fixed;inset:0;pointer-events:none}#lab>*{pointer-events:auto}
+#lside{position:absolute;top:8px;left:8px;bottom:8px;width:min(292px,42vw);overflow:auto;padding:12px 13px}#lside h2{font-size:30px}#lside h3{font-size:20px;margin:13px 0 5px;color:var(--dim)}#lside .s{display:block;width:100%;text-align:left;padding:7px 10px;border-radius:3px;font-weight:600;min-height:36px}#lside .s:hover{background:var(--rock2)}#lside .s.on{background:var(--bone);color:#2b100b}
+#lmain{position:absolute;left:calc(min(292px,42vw) + 16px);right:8px;bottom:8px;padding:12px 16px;display:grid;gap:9px;max-width:860px}#lmain h2{font-size:28px}#lmain p{margin:0;max-width:66ch}
+.tug{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px;font-weight:600}.tug div{font-size:14.5px}.tug b{display:block;height:9px;background:#160806;border-radius:3px;margin-top:3px;overflow:hidden}.tug i{display:block;height:100%}
+#labtab{overflow-x:auto}#labtab table{border-collapse:collapse;font-size:14px}#labtab th,#labtab td{padding:2px 7px 2px 0;text-align:left;font-weight:600;white-space:nowrap}#labtab th{color:var(--dim);font-weight:500}#labtab input{width:58px;background:#160806;border:1px solid var(--line);border-radius:3px;color:var(--bone);font:600 16px Saira,sans-serif;padding:3px 6px;user-select:text;-webkit-user-select:text}#labtab input.ch{border-color:var(--poison)}
+@media(min-width:1180px){#lmain{max-width:none;grid-template-columns:minmax(0,1fr) auto;column-gap:30px;align-content:start}#lmain>*{grid-column:1}#ltd{grid-column:2;grid-row:1/span 6;max-width:510px}#lmain p{max-width:56ch}}
+@media(max-height:700px){#labtab input{font-size:14px;padding:1px 6px}}
+</style>
+<div id="lab" hidden>
+  <aside id="lside" class="panel"><h2>Proving ground</h2><div id="slist"></div><button class="big two" id="labMenu" style="margin-top:14px">Back to the title</button></aside>
+  <section id="lmain" class="panel"><h2 id="lname"></h2><p id="lsays"></p><div class="tug" id="ltug"></div>
+    <div class="row"><button class="big" id="lagain" style="padding:7px 15px;min-height:40px">Fight again</button><button class="big two" id="lmany" style="padding:7px 15px;min-height:40px">Fight it 30 times</button><label class="row" style="gap:8px">A side <input type="range" id="ln" min="3" max="24" style="width:110px"><b id="lnv"></b></label><button class="big two" id="lspeed" style="padding:7px 13px;min-height:40px">Speed 1×</button></div>
+    <p id="lres" aria-live="polite"></p>
+    <details id="ltd"><summary style="cursor:pointer;font-weight:600">Change the numbers</summary><p style="font-size:14px;color:var(--dim);margin:5px 0">Armour, weapon, range and move are the outline's. Hit points and seconds a shot fill gaps. Changes also apply to the war.</p><div id="labtab"></div><button class="big two" id="lreset" style="padding:5px 13px;min-height:38px;margin-top:7px">Restore the originals</button></details></section>
+</div>
+<div id="tip" class="panel" hidden></div>
+<p id="fail" class="panel" hidden style="position:fixed;inset:auto 16px 16px;padding:14px"></p>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="sim.js"></script><script src="ai.js"></script><script src="scenarios.js"></script><script src="audio.js"></script><script src="view.js"></script><script src="main.js"></script>
+</body>
+</html>
